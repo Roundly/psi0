@@ -3,6 +3,7 @@ from typing import Union, Optional, List, Any, TYPE_CHECKING
 from pathlib import Path
 import torch
 import math
+import json
 from copy import copy
 from abc import ABC, abstractmethod
 if TYPE_CHECKING:
@@ -146,6 +147,15 @@ class Trainer(ABC):
         for k,v in list(wandb_dict.items()):
             if isinstance(v, torch.Tensor) or isinstance(v, np.ndarray):
                 wandb_dict[k] = v.item()
+        if getattr(self, "accelerator", None) is not None and self.accelerator.is_main_process:
+            os.makedirs(self.project_dir, exist_ok=True)
+            metrics_path = os.path.join(self.project_dir, "metrics.jsonl")
+            metrics_row = {
+                "step": int(getattr(self, "global_step", 0)),
+                **wandb_dict,
+            }
+            with open(metrics_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(metrics_row, ensure_ascii=True) + "\n")
         # wandb_dict.update({"train/grad_norm": grad_norm})
         # wandb_dict.update(self.get_log_kv())
         self.accelerator.log(wandb_dict, step=self.global_step) # WANDB logging

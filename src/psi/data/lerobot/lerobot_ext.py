@@ -4,6 +4,7 @@ if TYPE_CHECKING:
     from psi.config.data_lerobot import LerobotDataConfig
     # from psi.config.data_simple import SimpleDataConfig
 
+import os
 import torch
 from psi.data.lerobot.compat import (
     LeRobotDataset,
@@ -41,6 +42,7 @@ class LeRobotDatasetWrapper(torch.utils.data.Dataset):
             root=root_dir,
             delta_timestamps=delta_timestamps, # type: ignore
             image_transforms=None,
+            video_backend=os.environ.get("LEROBOT_VIDEO_BACKEND"),
         )
         self._cache = {}
 
